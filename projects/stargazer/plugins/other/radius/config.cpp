@@ -35,7 +35,7 @@ namespace
     }
 }
 
-Datas Config::ParseRules(const std::string& value, const std::string& paramName)
+std::optional<Datas> Config::ParseRules(const std::string& value, const std::string& paramName)
 {
     using tokenizer = boost::tokenizer<boost::char_separator<char>>;
     const boost::char_separator<char> sep(",");
@@ -54,9 +54,8 @@ Datas Config::ParseRules(const std::string& value, const std::string& paramName)
 
             if (keyValue.size() != 2)
             {
-                m_logger("The '%s' attribute specification has an incorrect format: '%s'.", paramName.c_str(),  token.c_str());
-                printfd(__FILE__, "The '%s' attribute specification has an incorrect format: '%s'.", paramName.c_str(), token.c_str());
-                return {};
+                m_errorStr = "The " +  paramName + " attribute specification has an incorrect format: " + token.c_str();
+                return std::nullopt;
             }
 
             auto type = AttrValue::Type::PARAM_NAME;
@@ -70,9 +69,8 @@ Datas Config::ParseRules(const std::string& value, const std::string& paramName)
             }
             else if (!valueName.empty() && (valueName.front() == '\'' || valueName.back() == '\''))
             {
-                m_logger("Error ParseRules: '%s' attribute parameter value is invalid.\n", valueName.c_str());
-                printfd(__FILE__, "Error ParseRules: '%s' attribute parameter value is invalid.\n", valueName.c_str());
-                return {};
+                m_errorStr = "Error ParseRules: " + valueName + " attribute parameter value is invalid.";
+                return std::nullopt;
             }
 
             const std::string attrName = keyValue[0];
@@ -80,9 +78,8 @@ Datas Config::ParseRules(const std::string& value, const std::string& paramName)
 
             if (!m_dictionaries.attributeFindByName(attrName))
             {
-                m_logger("Error ParseRules: '%s' attribute name is invalid.\n", attrName.c_str());
-                printfd(__FILE__, "Error ParseRules: '%s' attribute name is invalid.\n", attrName.c_str());
-                return {};
+                m_errorStr = "Error ParseRules: " + attrName + " attribute name is invalid.";
+                return std::nullopt;
             }
             attrCode = m_dictionaries.attributeCode(attrName);
 
@@ -108,10 +105,18 @@ ASection Config::parseASection(const std::vector<ParamValue>& conf)
         if (mit->value.empty())
         {
             m_errorStr = "Parameter match is empty";
-            printfd(__FILE__, "Parameter match is empty\n");
             return {};
         }
-        res.match = ParseRules(mit->value.at(0), mit->param);
+
+        auto opt_datas = ParseRules(mit->value.at(0), mit->param);
+
+        if (!opt_datas)
+        {
+            m_errorStr = "Error parameter match attribute.";
+            return {};
+        }
+
+        res.match = *opt_datas;;
     }
 
     const auto sit = std::find(conf.begin(), conf.end(), ParamValue("send", {}));
@@ -120,7 +125,16 @@ ASection Config::parseASection(const std::vector<ParamValue>& conf)
     {
         if (sit->value.empty())
             return res;
-        res.send = ParseRules(sit->value.at(0), sit->param);
+
+        auto opt_datas = ParseRules(sit->value.at(0), sit->param);
+
+        if (!opt_datas)
+        {
+            m_errorStr = "Error parameter send attribute.";
+            return {};
+        }
+
+        res.send = *opt_datas;
     }
     return res;
 }
