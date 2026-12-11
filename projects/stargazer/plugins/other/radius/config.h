@@ -5,6 +5,7 @@
 #include "stg/subscriptions.h"
 #include "stg/logger.h"
 
+#include <optional>
 #include <string>
 #include <cstdint> //uint8_t, uint32_t
 
@@ -53,7 +54,7 @@ namespace STG
             const ASection& getAutz() const { return m_autz; }
 
         private:
-            ASection::Datas ParseRules(const std::string& value, const std::string& paramName);
+            std::optional<ASection::Datas> ParseRules(const std::string& value, const std::string& paramName);
             ASection parseASection(const std::vector<ParamValue>& conf);
 
             std::string m_errorStr;
