@@ -103,18 +103,12 @@ ASection Config::parseASection(const std::vector<ParamValue>& conf)
     if (mit != conf.end())
     {
         if (mit->value.empty())
-        {
-            m_errorStr = "Parameter match is empty";
             return {};
-        }
 
         auto opt_datas = ParseRules(mit->value.at(0), mit->param);
 
         if (!opt_datas)
-        {
-            m_errorStr = "Error parameter match attribute.";
             return {};
-        }
 
         res.match = *opt_datas;;
     }
@@ -129,10 +123,7 @@ ASection Config::parseASection(const std::vector<ParamValue>& conf)
         auto opt_datas = ParseRules(sit->value.at(0), sit->param);
 
         if (!opt_datas)
-        {
-            m_errorStr = "Error parameter send attribute.";
             return {};
-        }
 
         res.send = *opt_datas;
     }
