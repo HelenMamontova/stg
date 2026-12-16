@@ -54,7 +54,7 @@ std::optional<Datas> Config::ParseRules(const std::string& value, const std::str
 
             if (keyValue.size() != 2)
             {
-                m_errorStr = "The " +  paramName + " attribute specification has an incorrect format: " + token.c_str();
+                m_errorStr = "The " +  paramName + " attribute specification has an incorrect format: " + token;
                 return std::nullopt;
             }
 
@@ -74,14 +74,13 @@ std::optional<Datas> Config::ParseRules(const std::string& value, const std::str
             }
 
             const std::string attrName = keyValue[0];
-            uint32_t attrCode;
 
             if (!m_dictionaries.attributeFindByName(attrName))
             {
                 m_errorStr = "Error ParseRules: " + attrName + " attribute name is invalid.";
                 return std::nullopt;
             }
-            attrCode = m_dictionaries.attributeCode(attrName);
+            const auto attrCode = m_dictionaries.attributeCode(attrName);
 
             const auto attrType = m_dictionaries.attributeType(attrCode);
 
@@ -91,6 +90,8 @@ std::optional<Datas> Config::ParseRules(const std::string& value, const std::str
     catch (const std::exception& e)
     {
         printfd(__FILE__, "Error in ParseRules. '%s'\n", e.what());
+        m_errorStr = e.what();
+        return std::nullopt;
     }
     return res;
 }
