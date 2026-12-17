@@ -89,7 +89,6 @@ std::optional<Datas> Config::ParseRules(const std::string& value, const std::str
     }
     catch (const std::exception& e)
     {
-        printfd(__FILE__, "Error in ParseRules. '%s'\n", e.what());
         m_errorStr = e.what();
         return std::nullopt;
     }
