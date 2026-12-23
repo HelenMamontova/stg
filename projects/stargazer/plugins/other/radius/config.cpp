@@ -188,7 +188,10 @@ int Config::ParseSettings(const ModuleSettings & s)
         m_auth = parseASection(authIt->sections);
 
         if (m_auth.match.empty())
+        {
+            m_errorStr = "Vector m_auth.match is empty.";
             return -1;
+        }
     }
 
     const auto autzIt = std::find(s.moduleParams.begin(), s.moduleParams.end(), ParamValue("autz", {}));
@@ -197,7 +200,10 @@ int Config::ParseSettings(const ModuleSettings & s)
         m_autz = parseASection(autzIt->sections);
 
         if (m_autz.match.empty())
+        {
+            m_errorStr = "Vector m_autz.match is empty.";
             return -1;
+        }
     }
 
     printfd(__FILE__, " auth.match = \"%s\"\n", ShowRules(m_auth.match).c_str());
